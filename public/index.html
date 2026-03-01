@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-Time Event Sync Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Real-Time Event Synchronization</h1>
+
+<div class="form-container">
+    <input type="text" id="title" placeholder="Event Title">
+    <textarea id="description" placeholder="Event Description"></textarea>
+    <button onclick="addEvent()">Add Event</button>
+</div>
+
+<div id="events"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const eventsDiv = document.getElementById("events");
+
+// Load events
+fetch("/events")
+.then(res => res.json())
+.then(data => {
+    data.forEach(showEvent);
+});
+
+// Show event
+function showEvent(event) {
+    const div = document.createElement("div");
+    div.className = "event";
+    div.innerHTML = `<h3>${event.title}</h3><p>${event.description}</p>`;
+    eventsDiv.prepend(div);
+}
+
+// Add event
+function addEvent() {
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+
+    fetch("/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description })
+    });
+}
+
+// Real-time listener
+socket.on("new_event", (event) => {
+    showEvent(event);
+});
+</script>
+
+</body>
+</html>
